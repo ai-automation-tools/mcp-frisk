@@ -66,7 +66,7 @@ mcp-frisk is a linter for that file:
 | `mcp-frisk/command-substitution` | high | A backtick or `$(` anywhere in `command` or `args`. |
 | `mcp-frisk/shell-variable` | medium | A bare `$NAME`. The client-side forms `${NAME}` (Claude Code) and `${env:NAME}` (VS Code) don't fire, nor does a single-quoted or escaped `\$NAME`. |
 | `mcp-frisk/shell-operator` | medium | `;`, `&&`, `\|\|` or `\|` in `command` or `args`. |
-| `mcp-frisk/plaintext-secret` | high | A key in an `env` value or an arg, by its provider's prefix: Anthropic `sk-ant-`, OpenAI `sk-` and `sk-proj-`, Hugging Face `hf_`, AWS `AKIA`/`ASIA`, GitHub `ghp_`, `gho_`, `ghu_`, `ghs_`, `ghr_`, `github_pat_`, Stripe `sk_`/`rk_` `live`/`test`. A reference like `${env:GITHUB_TOKEN}` doesn't fire. |
+| `mcp-frisk/plaintext-secret` | high | A key in an `env` value or an arg, by its provider's prefix: Anthropic `sk-ant-`, OpenAI `sk-` and `sk-proj-`, Hugging Face `hf_`, AWS `AKIA`/`ASIA`, GitHub `ghp_`, `gho_`, `ghu_`, `ghs_`, `ghr_`, `github_pat_`, Stripe `sk_`/`rk_` `live`/`test` and `sk_org_`. A reference like `${env:GITHUB_TOKEN}` doesn't fire. |
 | `mcp-frisk/high-entropy-string` | low | A string of 20 or more characters in an `env` value or an arg, mixing upper case, lower case and digits, at 4 or more bits of entropy per character. |
 
 The rules are data in [`src/rules.ts`](src/rules.ts) and [`src/secrets.ts`](src/secrets.ts),
