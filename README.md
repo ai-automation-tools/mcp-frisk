@@ -90,6 +90,7 @@ in the page.
 - Move your keys into a keychain or edit your configs.
 - Check servers against a "poisoned marketplace" list. No sourced list exists yet.
 - Run as a hosted service, with accounts or telemetry. There is no cloud tier.
+- Watch a server's tool definitions after you approve it. [mcp-tool-rugpull-gate](https://github.com/ai-automation-tools/mcp-tool-rugpull-gate) locks them and diffs the next `tools/list`.
 
 <a id="responsible-use"></a>
 
