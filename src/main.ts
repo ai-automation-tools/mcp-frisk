@@ -36,12 +36,13 @@ inline code, plaintext keys, and project settings that start servers unasked.
 Reads files only: never starts a server, runs a command or touches the network.
 Keys are shown as prefix plus last four, never in full.
 
-With no files, checks the current folder's .mcp.json, .claude/settings.json,
-.claude/settings.local.json, .vscode/mcp.json and .cursor/mcp.json, then the
-per-user configs for Claude Code, Claude Desktop, Cursor and VS Code. With
-files, checks just those.
+With no files, checks the current folder's (or --repo's) .mcp.json,
+.claude/settings.json, .claude/settings.local.json, .vscode/mcp.json and
+.cursor/mcp.json, then the per-user configs for Claude Code, Claude Desktop,
+Cursor and VS Code. With files, checks just those.
 
 Options:
+  --repo <dir>          read the repo's configs from this folder, not the current one
   --home <dir>          read per-user configs from this home folder instead of yours
   --json                print an agent inventory document (schema v0.1), not text
   --fail-on <severity>  exit 1 if a finding is this severe or worse:
@@ -51,13 +52,14 @@ Options:
 `;
 
 export function run(ctx: RunContext): RunResult {
-  let values: { home?: string; json?: boolean; "fail-on"?: string; help?: boolean; version?: boolean };
+  let values: { repo?: string; home?: string; json?: boolean; "fail-on"?: string; help?: boolean; version?: boolean };
   let positionals: string[];
   try {
     ({ values, positionals } = parseArgs({
       args: ctx.argv,
       allowPositionals: true,
       options: {
+        repo: { type: "string" },
         home: { type: "string" },
         json: { type: "boolean" },
         "fail-on": { type: "string" },
@@ -75,16 +77,24 @@ export function run(ctx: RunContext): RunResult {
     return { code: 2, stdout: "", stderr: `mcpfrisk: --fail-on takes one of ${SEVERITIES.join(", ")}\n\n${USAGE}` };
   }
 
+  const fs = ctx.fs ?? nodeFs;
+  // A scheduled run can't choose its working folder, so --repo names the repo. A wrong one must
+  // fail loudly: finding nothing in a folder that isn't there would pass every week.
+  const repo = values.repo !== undefined ? resolve(ctx.cwd, values.repo) : ctx.cwd;
+  if (values.repo !== undefined && fs.size(repo) === undefined) {
+    return { code: 2, stdout: "", stderr: `mcpfrisk: --repo: no such folder\n\n${USAGE}` };
+  }
+
   // An explicit --home means "this is the whole user profile": don't mix in the real APPDATA.
   const home = values.home !== undefined ? resolve(ctx.cwd, values.home) : ctx.home;
   const env = values.home !== undefined ? {} : ctx.env;
 
   const candidates: Candidate[] = positionals.length > 0
     ? positionals.map((p) => ({ path: resolve(ctx.cwd, p), client: "", scope: "given" as const }))
-    : candidatePaths({ cwd: ctx.cwd, home, platform: ctx.platform, env });
+    : candidatePaths({ cwd: repo, home, platform: ctx.platform, env });
 
-  const reports = scanFiles(candidates, ctx.fs ?? nodeFs);
-  const opts = { version: VERSION, checked: candidates.length, display: (p: string) => displayPath(p, ctx.cwd, home) };
+  const reports = scanFiles(candidates, fs);
+  const opts = { version: VERSION, checked: candidates.length, display: (p: string) => displayPath(p, repo, home) };
   const stdout = values.json
     ? JSON.stringify(buildInventory(reports, { ...opts, now: ctx.now ?? new Date() }), null, 2) + "\n"
     : formatText(reports, opts);

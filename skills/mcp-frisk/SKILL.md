@@ -49,6 +49,7 @@ says it's published. If the user can't reach the repo, say so instead of guessin
 mcpfrisk [options] [file ...]
 
   file ...              check just these files instead of discovering configs
+  --repo <dir>          read the repo's configs from this folder, not the current one
   --home <dir>          read per-user configs from this home folder instead of yours
   --json                print an agent inventory document (schema v0.1), not text
   --fail-on <severity>  exit 1 if a finding is this severe or worse:
@@ -74,6 +75,8 @@ That is the whole surface: no subcommands, no config file, no settings of its ow
 - Files are parsed as JSONC (comments and trailing commas allowed).
 
 Run discovery from the repo root: the repo-scope paths are relative to the current folder.
+Where that can't be chosen (a scheduled job, a hook), `--repo <dir>` reads them from that folder
+instead and shows paths relative to it; a `--repo` folder that isn't there exits 2.
 
 ## Rules
 
@@ -139,7 +142,7 @@ Filter with any JSON tool, for example `mcpfrisk --json | jq '.findings[] | sele
 |:---|:---|
 | 0 | Ran. Findings or not, unless `--fail-on` tripped |
 | 1 | `--fail-on` given and a finding is at or above that severity |
-| 2 | Unknown flag or a bad `--fail-on` value (usage goes to stderr) |
+| 2 | Unknown flag, a bad `--fail-on` value or a `--repo` folder that isn't there (usage goes to stderr) |
 
 An unreadable or unparseable file does **not** change the exit code. In a gate, check
 `x.files[].status` in the JSON, or read the text, before calling a run clean.

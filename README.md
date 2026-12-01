@@ -140,6 +140,7 @@ server entry that isn't one, and a file that can't be read are each reported wit
 mcpfrisk [options] [file ...]
 
   file ...              check just these files instead of discovering configs
+  --repo <dir>          read the repo's configs from this folder, not the current one
   --home <dir>          read per-user configs from this home folder instead of yours
   --json                print an agent inventory document (schema v0.1), not text
   --fail-on <severity>  exit 1 if a finding is this severe or worse:
@@ -200,8 +201,32 @@ mcpfrisk 0.0.0: checked 10 locations, found 2 configs with 1 server.
 3 findings: 2 high, 1 info.
 ```
 
-The exit code is 1 when `--fail-on` is given and a finding is at or above it, 2 for a bad flag,
-and 0 otherwise, findings or not.
+The exit code is 1 when `--fail-on` is given and a finding is at or above it, 2 for a bad flag
+or a `--repo` folder that isn't there, and 0 otherwise, findings or not.
+
+`--repo <dir>` checks that folder's repo configs as if run inside it, for a hook or a scheduled
+job that can't choose its working folder. The TrustFall run above, from the clone's root:
+
+```text
+$ mcpfrisk --repo tests/fixtures/trustfall --home tests/fixtures/no-such-home --fail-on high
+```
+
+prints the same report and exits 1.
+
+### Schedule it with Cronsole
+
+Two [Cronsole](https://cronsole.ai-automation-tools.dev/) templates run the built CLI from your
+clone once a week and fail the run when a finding is at or above the severity you pick (`high`
+by default), so the failure alert is the prompt to look:
+
+| Template | Runs |
+|:---|:---|
+| [Weekly frisk of your MCP configs](https://cronsole.ai-automation-tools.dev/#/t/mcp-frisk-weekly-frisk) | `node "<clone>/dist/cli.js" --repo "<clone>" --fail-on high`: your own per-user configs only, since the clone ships no repo config |
+| [Weekly frisk of a repo's MCP configs](https://cronsole.ai-automation-tools.dev/#/t/mcp-frisk-repo-frisk) | `node "<clone>/dist/cli.js" --repo "<repo>" --home "<clone>/no-such-home" --fail-on high`: that repo's configs only |
+
+Both are in the `mcp-frisk` pack. They need the clone built as in the Quick start (`npm ci`,
+`npm run build`). The catalog's source is [`scripts/build-registry.ts`](scripts/build-registry.ts),
+which writes [`registry/`](registry/index.json); edit templates there, never the output.
 
 ### JSON: the agent inventory
 
@@ -243,6 +268,7 @@ load ES modules from `file://`, so preview it through any local static server, f
 | [**📐 schemas/**](schemas/) | The agent inventory schema v0.1, copied unchanged from its published `$id`. |
 | [**🧪 tests/**](tests/) | `node:test` suites, run with `npm test`, and fixture configs: a repo, a TrustFall-shaped repo, Windows, macOS and Linux homes, and one firing and one passing file per rule. The report is validated against the schema, every output is checked for the planted keys, and the CLI is run with sockets and child processes trapped, the demo with `fetch` and `XMLHttpRequest` stubbed to fail. |
 | [**🤖 skills/**](skills/mcp-frisk/) | An agent skill, [`mcp-frisk`](skills/mcp-frisk/SKILL.md), that teaches Claude Code, Codex and other coding agents to install and run `mcpfrisk` in any repo and read its text, JSON and exit codes. |
+| [**⏰ registry/**](registry/index.json) | The Cronsole template catalog (Registry v1), written by [`scripts/build-registry.ts`](scripts/build-registry.ts) and mirrored to `https://mcp-frisk.ai-automation-tools.dev/registry/` by the *Publish registry* workflow on merge. |
 | [**🖥️ site/**](site/) | The demo page and its favicon. `npm run build` copies them to `_site/`, with the compiled browser-safe modules in `_site/js/` ([`scripts/build-site.ts`](scripts/build-site.ts)). |
 
 ## 🛠️ Development
@@ -257,7 +283,9 @@ CI runs all three on Ubuntu and Windows. A second job checks the JSON report end
 confirms the vendored schema is byte-for-byte the [published v0.1](https://ai-automation-tools.dev/schemas/agent-inventory/v0.1.json),
 runs `mcpfrisk --json` on [`tests/fixtures/ci-home/`](tests/fixtures/ci-home/) (a `bash -c` server
 holding a fake key), and fails unless [`scripts/check-inventory.ts`](scripts/check-inventory.ts)
-finds the report valid and both findings in it.
+finds the report valid and both findings in it. CI also runs
+`node scripts/build-registry.ts --check`, which fails when `registry/` isn't what the builder
+writes, and a daily *Registry drift* workflow checks that the hosted catalog matches it.
 
 Agents working this repo read [AGENTS.md](AGENTS.md) first. Security reports go through
 [SECURITY.md](SECURITY.md), not public issues.
