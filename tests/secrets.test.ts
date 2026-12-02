@@ -28,6 +28,19 @@ test("each provider's key is named and shown as prefix plus last four", () => {
   );
 });
 
+test("a Stripe organization key (sk_org_) is named; a bare prefix is not", () => {
+  const cfg = JSON.stringify({
+    mcpServers: {
+      org: { command: "node", args: ["s.js", "--key", "sk_org_FAKE0stripe0org0key0for0mcpfrisk0zZ9y"] },
+      bare: { command: "node", args: ["s.js", "sk_org_"] },
+    },
+  });
+  const r = friskText(cfg);
+  assert.equal(r.status, "ok");
+  const hits = r.servers.flatMap((s) => s.secrets.map((h) => [s.server.name, h.provider, h.shown]));
+  assert.deepEqual(hits, [["org", "Stripe key", "sk_org_…zZ9y"]]);
+});
+
 test("a key inside a longer arg is cut out on its own, so its fingerprint is of the key", () => {
   const [openai] = secretsOf("plaintext-secret.fires.json").filter((h) => h.server === "openai");
   assert.match(openai.value, /^sk-proj-FAKE/);

@@ -18,6 +18,7 @@ Entries that close a roadmap item carry the roadmap phase in italics.
 - `CLAUDE.md` is gone: Claude Code reads `AGENTS.md` directly.
 
 **Added**
+- Stripe organization keys (`sk_org_`) are named by `plaintext-secret`; Stripe's key docs list the prefix, and it fell through to the low-severity entropy check before. *Upstream check*
 - README links [mcp-tool-rugpull-gate](https://github.com/ai-automation-tools/mcp-tool-rugpull-gate), which covers what mcp-frisk won't: tool definitions that change after you approve a server.
 - `docs/UPSTREAMS.md` lists every client config format, threat source, key prefix, schema and platform mcp-frisk depends on, for the biweekly upstream check, and `.github/dependabot.yml` raises weekly grouped minor and patch bumps for npm and GitHub Actions.
 - Live demo at `https://ai-automation-tools.dev/mcp-frisk/`: `.github/workflows/pages.yml` runs `npm run build` on every push to `main`, stamps the commit into `<meta name="build">` and deploys `_site/` to GitHub Pages. The README carries a Live Demo badge. *Public release*
