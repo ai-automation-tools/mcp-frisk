@@ -41,6 +41,8 @@
     h2 { margin: 0 0 6px; color: var(--mid); font-size: 13px; font-weight: 400; }
     pre { margin: 0; padding: 12px; min-height: 120px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface);
           white-space: pre-wrap; overflow-wrap: anywhere; }
+    /* iOS zooms into any field under 16px */
+    @media (max-width: 640px) { textarea { font-size: 16px; } }
   </style>
 </head>
 <body>
