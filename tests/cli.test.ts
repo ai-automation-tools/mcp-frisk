@@ -45,6 +45,18 @@ test("--home overrides the home folder and ignores APPDATA from the real environ
   assert.match(r.stdout, /high +mcp-frisk\/shell-wrapper +win-vscode +"powershell -command"/);
 });
 
+test("--repo reads the repo configs from that folder, as if run inside it, and fails on a missing one", () => {
+  const empty = join(fixtures, "no-such-home");
+  const inside = run({ ...base, cwd: join(fixtures, "trustfall"), argv: ["--home", empty, "--fail-on", "high"] });
+  const r = run({ ...base, cwd: fixtures, argv: ["--repo", "trustfall", "--home", empty, "--fail-on", "high"] });
+  assert.equal(r.code, 1);
+  assert.equal(r.stdout, inside.stdout);
+  assert.match(r.stdout, /^ +\.mcp\.json:5 +high +mcp-frisk\/inline-code/m);
+  const missing = run({ ...base, argv: ["--repo", join(fixtures, "no-such-repo")] });
+  assert.equal(missing.code, 2);
+  assert.match(missing.stderr, /^mcpfrisk: --repo: no such folder/);
+});
+
 test("--help, --version and a bad flag", () => {
   assert.match(run({ ...base, argv: ["--help"] }).stdout, /^Usage: mcpfrisk/);
   assert.equal(run({ ...base, argv: ["-v"] }).stdout, `mcpfrisk ${VERSION}\n`);

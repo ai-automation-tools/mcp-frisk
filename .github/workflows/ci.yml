@@ -45,6 +45,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Cronsole catalog in registry/ is current
+        run: node scripts/build-registry.ts --check
+
   inventory:
     name: Inventory output validates
     runs-on: ubuntu-latest

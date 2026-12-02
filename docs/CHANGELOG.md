@@ -18,6 +18,7 @@ Entries that close a roadmap item carry the roadmap phase in italics.
 - `CLAUDE.md` is gone: Claude Code reads `AGENTS.md` directly.
 
 **Added**
+- Cronsole template catalog and `--repo <dir>`. `scripts/build-registry.ts` writes a Registry v1 catalog to `registry/`: `mcp-frisk-weekly-frisk` (your own per-user configs, Mondays) and `mcp-frisk-repo-frisk` (one repo's configs only), both failing the run at a chosen severity, in the `mcp-frisk` pack, linked from the README's "Schedule it with Cronsole" section. Cronsole can't set a task's working folder, so the new `--repo <dir>` flag reads the repo configs from that folder (exit 2 if it isn't there). CI and `tests/registry.test.ts` run the builder's `--check`; `publish-registry.yml` mirrors `registry/` into `mcp-frisk-site` from `main` and `registry-drift.yml` checks the hosted copy daily. *Next slices*
 - Stripe organization keys (`sk_org_`) are named by `plaintext-secret`; Stripe's key docs list the prefix, and it fell through to the low-severity entropy check before. *Upstream check*
 - README links [mcp-tool-rugpull-gate](https://github.com/ai-automation-tools/mcp-tool-rugpull-gate), which covers what mcp-frisk won't: tool definitions that change after you approve a server.
 - `docs/UPSTREAMS.md` lists every client config format, threat source, key prefix, schema and platform mcp-frisk depends on, for the biweekly upstream check, and `.github/dependabot.yml` raises weekly grouped minor and patch bumps for npm and GitHub Actions.
