@@ -36,6 +36,8 @@
     textarea { min-height: 260px; resize: vertical; }
     pre { margin-top: 12px; min-height: 80px; overflow-x: auto; white-space: pre; color: var(--accent); }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    /* iOS zooms into any field under 16px */
+    @media (max-width: 640px) { textarea { font-size: 16px; } }
   </style>
 </head>
 <body>
