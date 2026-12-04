@@ -1,0 +1,17 @@
+{
+  "name": "mcp-toolkit",
+  "private": true,
+  "description": "Offline tools for the MCP servers your agents load: lint the config before first use, then lock the tool definitions you approved and flag what changes.",
+  "license": "MIT",
+  "workspaces": [
+    "tools/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "test": "npm test --workspaces",
+    "lint": "npm run lint --workspaces"
+  },
+  "overrides": {
+    "minimatch": "^11.0.1"
+  }
+}
