@@ -8,6 +8,7 @@
 
 ## 2026-12-04
 
+- *Phase 2* One suite homepage, `mcp-toolkit.ai-automation-tools.dev`, replaces the two tool homepages, which forward to it. The Cronsole catalog moves there; `publish-registry.yml` merges every tool's `registry/`.
 - *Phase 2* Repo renamed `mcp-toolkit`; demos live at `mcp-toolkit-demo.ai-automation-tools.dev` with HTTPS; both tool homepages point here; `mcp-tool-rugpull-gate` archived. *Phase 3* Routines, landing page, apex, org docs, favicons and the agent-skills catalog follow the move.
 - *Phase 1* Folded mcp-tool-rugpull-gate into this repo with its history, as
   `tools/mcp-tool-rugpull-gate/`, and moved mcp-frisk to `tools/mcp-frisk/`. npm workspaces with
