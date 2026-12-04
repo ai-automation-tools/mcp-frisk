@@ -8,6 +8,7 @@
 
 ## 2026-12-04
 
+- *Phase 2* Repo renamed `mcp-toolkit`; demos live at `mcp-toolkit-demo.ai-automation-tools.dev` with HTTPS; both tool homepages point here; `mcp-tool-rugpull-gate` archived. *Phase 3* Routines, landing page, apex, org docs, favicons and the agent-skills catalog follow the move.
 - *Phase 1* Folded mcp-tool-rugpull-gate into this repo with its history, as
   `tools/mcp-tool-rugpull-gate/`, and moved mcp-frisk to `tools/mcp-frisk/`. npm workspaces with
   one lockfile; one CI over both tools on Ubuntu and Windows, with rugpull-gate's Action run from
