@@ -7,6 +7,8 @@
 </p>
 
 <p align="center">
+  <a href="https://mcp-toolkit.ai-automation-tools.dev/"><strong>Homepage »</strong></a>
+  ·
   <a href="https://mcp-toolkit-demo.ai-automation-tools.dev/"><strong>Live demos »</strong></a>
   ·
   <a href="docs/ROADMAP.md">Roadmap</a>

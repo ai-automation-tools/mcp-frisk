@@ -30,12 +30,13 @@ stale, in the same commit.
 - [x] Pages custom domain `mcp-toolkit-demo.ai-automation-tools.dev`, HTTPS enforced; `/`, `/mcp-frisk/` and `/mcp-tool-rugpull-gate/` answer 200 — done 2026-12-04. `mcp-frisk-demo.` no longer serves anything; `mcp-tool-rugpull-gate-demo.` still serves the archived repo's last build
 - [x] Both tool homepages (`mcp-frisk-site`, `mcp-tool-rugpull-gate-site`) link the suite repo, the new demo paths and the suite clone steps — done 2026-12-04: mcp-frisk-site #3, mcp-tool-rugpull-gate-site #2. `mcp-frisk-site` keeps serving the Cronsole catalog, which `publish-registry.yml` mirrors from `tools/mcp-frisk/registry/` (the first publish after the move ran green)
 - [x] `mcp-tool-rugpull-gate` archived with a README pointing here — done 2026-12-04: mcp-tool-rugpull-gate #23. Existing `uses: ai-automation-tools/mcp-tool-rugpull-gate@<sha>` steps keep working: an archived repo stays readable
+- [x] One suite homepage at `mcp-toolkit.ai-automation-tools.dev` covering both tools, with the Cronsole catalog at `/registry/`; the two tool homepages forward to it — done 2026-12-04: `mcp-frisk-site` renamed `mcp-toolkit-site` (mcp-toolkit-site #4); `publish-registry.yml` merges every `tools/<tool>/registry/` (only mcp-frisk has one today); `--published` compares only mcp-frisk's entries
 - [ ] Local clone folder `Live_Apps/mcp-frisk` → `Live_Apps/mcp-toolkit`, archived clone to `Repos/Archive/mcp-tool-rugpull-gate`; then the four jobs' `repo`, the two `fleet.json` paths and REPOS.md (`Update-RepoInventory.ps1`) follow. Blocked 2026-12-04: VS Code's git extension holds both folders' `.git` open (handle64), so close VS Code first 🔒 Needs owner
 
 ## 🔗 Phase 3: Everything that named the old repos (done 2026-12-04)
 
 - [x] Routines: `fleet.json`, the two roadmap and two upstream jobs (suite repo, per-tool branch prefixes `roadmap/auto-<tool>`, `upstream/auto-<tool>`, prompts read `tools/<tool>/`), one `org-pr-sweep` row that also holds `tools/mcp-tool-rugpull-gate/action.yml` — done 2026-12-04: claude-routines ff6baf0. Neither tool was in `surfaces.json`
-- [x] Landing page cards, Pillar A line, `docs/LINKS.md` and `ORG-MAP.md`; apex GitHub list and `docs/LINKS.md`; `favicons.md` and `Icons/mcp-toolkit.svg` — done 2026-12-04: landing page #112, apex cb1f67e, mikesailab-docs 18efdfa
+- [x] Landing page cards, Pillar A line, `docs/LINKS.md` and `ORG-MAP.md`; apex GitHub list and `docs/LINKS.md`; `favicons.md` and `Icons/mcp-toolkit.svg` — done 2026-12-04: landing page #112 (then one suite card), apex cb1f67e, mikesailab-docs 18efdfa
 - [x] org-docs: Agent Security Suite members table, app-homepage playbook rows, release-checklist hosts, org README repo row, `ORG-REPO-RESOURCES.md` — done 2026-12-04 (committed by the daily Org Docs Commit job)
 - [x] `agent-skills` lists both skills from `tools/<tool>/skills/` — done 2026-12-04: agent-skills #156 (the catalog scan; neither skill is in `tool-skills.json`)
 

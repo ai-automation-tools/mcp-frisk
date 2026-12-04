@@ -270,7 +270,7 @@ load ES modules from `file://`, so preview it through any local static server, f
 | [**📐 schemas/**](schemas/) | The agent inventory schema v0.1, copied unchanged from its published `$id`. |
 | [**🧪 tests/**](tests/) | `node:test` suites, run with `npm test`, and fixture configs: a repo, a TrustFall-shaped repo, Windows, macOS and Linux homes, and one firing and one passing file per rule. The report is validated against the schema, every output is checked for the planted keys, and the CLI is run with sockets and child processes trapped, the demo with `fetch` and `XMLHttpRequest` stubbed to fail. |
 | [**🤖 skills/**](skills/mcp-frisk/) | An agent skill, [`mcp-frisk`](skills/mcp-frisk/SKILL.md), that teaches Claude Code, Codex and other coding agents to install and run `mcpfrisk` in any repo and read its text, JSON and exit codes. |
-| [**⏰ registry/**](registry/index.json) | The Cronsole template catalog (Registry v1), written by [`scripts/build-registry.ts`](scripts/build-registry.ts) and mirrored to `https://mcp-frisk.ai-automation-tools.dev/registry/` by the *Publish registry* workflow on merge. |
+| [**⏰ registry/**](registry/index.json) | The Cronsole template catalog (Registry v1), written by [`scripts/build-registry.ts`](scripts/build-registry.ts) and mirrored to `https://mcp-toolkit.ai-automation-tools.dev/registry/`, merged with the suite's other catalogs, by the *Publish registry* workflow on merge. |
 | [**🖥️ site/**](site/) | The demo page and its favicon. `npm run build` copies them to `_site/`, with the compiled browser-safe modules in `_site/js/` ([`scripts/build-site.ts`](scripts/build-site.ts)). |
 
 ## 🛠️ Development
