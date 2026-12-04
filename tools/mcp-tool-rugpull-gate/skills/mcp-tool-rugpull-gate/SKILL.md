@@ -9,7 +9,7 @@ description: >-
   a tool's description, schema or annotations, gate CI on MCP tool changes, approve one
   tool's new definition, or produce agent-inventory findings for MCP drift. Defensive use
   only, on servers the user owns or is authorized to review. Source:
-  github.com/ai-automation-tools/mcp-tool-rugpull-gate (MIT).
+  github.com/ai-automation-tools/mcp-toolkit, tools/mcp-tool-rugpull-gate (MIT).
 ---
 
 # mcp-tool-rugpull-gate
@@ -36,16 +36,19 @@ injection phrases, or judging a server that was already poisoned before the firs
 ## Install
 
 Not on npm yet (the npm publish is a roadmap item after public release). Install from a
-clone of the repo, with Node 22.18 or newer:
+clone of the `mcp-toolkit` suite, with Node 22.18 or newer:
 
 ```bash
+git clone https://github.com/ai-automation-tools/mcp-toolkit.git
+cd mcp-toolkit
 npm ci                 # dev dependencies only; the CLI has no runtime dependencies
+cd tools/mcp-tool-rugpull-gate
 npm run build          # compiles src/ to dist/
 npm pack               # writes mcp-tool-rugpull-gate-0.0.0.tgz
 npm install --global ./mcp-tool-rugpull-gate-0.0.0.tgz   # puts rugpull-gate on PATH
 ```
 
-Without the global install, `node dist/cli.js` from the clone does the same as
+Without the global install, `node dist/cli.js` from `tools/mcp-tool-rugpull-gate/` does the same as
 `rugpull-gate`. The tarball name follows `package.json`'s version; read it from `npm pack`'s
 last line rather than assuming `0.0.0`. Ask before installing anything globally.
 
@@ -162,7 +165,7 @@ external destinations). Treat exit 2 as a failure too: it means the input or loc
 not that nothing changed. If the step needs to keep going on exit 1 (for example to save
 `--format inventory` output), capture the code and test it rather than swallowing it with
 `|| true`. On GitHub, the repo's composite Action does this for you:
-`uses: ai-automation-tools/mcp-tool-rugpull-gate@<sha>` with `tools-list:` (and optionally
+`uses: ai-automation-tools/mcp-toolkit/tools/mcp-tool-rugpull-gate@<sha>` with `tools-list:` (and optionally
 `lock`, `server`, `fail-on`, `sarif-file`); it prints the text report, writes
 `rugpull-gate.sarif` for `github/codeql-action/upload-sarif`, and fails the step on drift.
 
@@ -190,5 +193,5 @@ not that nothing changed. If the step needs to keep going on exit 1 (for example
 
 ## Licence
 
-This skill ships in [`ai-automation-tools/mcp-tool-rugpull-gate`](https://github.com/ai-automation-tools/mcp-tool-rugpull-gate)
-under `skills/mcp-tool-rugpull-gate/`, under the repo's MIT licence.
+This skill ships in [`ai-automation-tools/mcp-toolkit`](https://github.com/ai-automation-tools/mcp-toolkit)
+under `tools/mcp-tool-rugpull-gate/skills/mcp-tool-rugpull-gate/`, under the repo's MIT licence.

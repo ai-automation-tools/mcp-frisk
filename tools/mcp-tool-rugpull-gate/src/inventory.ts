@@ -7,7 +7,7 @@ import { counts, highestRisk } from "./report.ts";
 import { RULES, type Risk } from "./risk.ts";
 
 export const SCHEMA_ID = "https://ai-automation-tools.dev/schemas/agent-inventory/v0.1.json";
-const REPO = "https://github.com/ai-automation-tools/mcp-tool-rugpull-gate";
+const REPO = "https://github.com/ai-automation-tools/mcp-toolkit";
 
 type Severity = "high" | "medium" | "low" | "info";
 const SEVERITY: Record<Risk, Severity> = { high: "high", medium: "medium", low: "low", none: "info" };

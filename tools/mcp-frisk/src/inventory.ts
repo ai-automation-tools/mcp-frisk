@@ -51,7 +51,7 @@ export function buildInventory(reports: FileReport[], opts: InventoryOptions): I
   const inv: Inventory = {
     schemaVersion: "0.1",
     generatedAt: opts.now.toISOString(),
-    producer: { name: "mcp-frisk", version: opts.version, url: "https://github.com/ai-automation-tools/mcp-frisk" },
+    producer: { name: "mcp-frisk", version: opts.version, url: "https://github.com/ai-automation-tools/mcp-toolkit" },
     identities: [],
     findings: [],
     x: { checked: opts.checked, files: [] },

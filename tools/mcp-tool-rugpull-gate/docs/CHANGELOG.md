@@ -15,6 +15,8 @@ Entries that close a roadmap item carry the roadmap phase in italics.
 
 ## Unreleased
 
+- Moved, with its history, into the [MCP Toolkit](../../../README.md) suite repo as `tools/mcp-tool-rugpull-gate/`, next to mcp-frisk. The old `mcp-tool-rugpull-gate` repo is archived. The Action is now `uses: ai-automation-tools/mcp-toolkit/tools/mcp-tool-rugpull-gate@<sha>` (steps pinned to the old repo keep working, since an archived repo stays readable); the demo is `mcp-toolkit-demo.ai-automation-tools.dev/mcp-tool-rugpull-gate/`; the inventory and SARIF reports name the suite repo. Install, lint, test and build run from the suite root.
+
 - `CLAUDE.md` is gone: Claude Code reads `AGENTS.md` directly.
 
 **Added**

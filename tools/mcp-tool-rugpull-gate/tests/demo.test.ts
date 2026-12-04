@@ -117,7 +117,7 @@ test("compare treats pasted text as data: markup in a tool comes back as plain t
 test("the page keeps the source bar, favicon and build stamp, and its CSP allows no network call", () => {
   const html = readFileSync(new URL("../site/index.html", import.meta.url), "utf8");
   assert.match(html, /<meta name="build" content="__BUILD_SHA__">/);
-  assert.match(html, /class="src-bar"[\s\S]*href="https:\/\/github\.com\/ai-automation-tools\/mcp-tool-rugpull-gate"/);
+  assert.match(html, /class="src-bar"[\s\S]*href="https:\/\/github\.com\/ai-automation-tools\/mcp-toolkit\/tree\/main\/tools\/mcp-tool-rugpull-gate"/);
   assert.match(html, /<link rel="icon" href="favicon\.svg"/);
   assert.match(html, /http-equiv="Content-Security-Policy" content="default-src 'none';[^"]*connect-src 'none'/);
   assert.match(html, /<script type="module" src="app\.js"><\/script>/);

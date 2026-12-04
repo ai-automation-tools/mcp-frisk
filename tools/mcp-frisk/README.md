@@ -13,16 +13,16 @@
 <p align="center">
   <a href="docs/ROADMAP.md">Roadmap</a>
   ·
-  <a href="https://github.com/ai-automation-tools/mcp-frisk/issues">Report Bug</a>
+  <a href="https://github.com/ai-automation-tools/mcp-toolkit/issues">Report Bug</a>
   ·
-  <a href="https://github.com/ai-automation-tools/mcp-frisk/issues">Request Feature</a>
+  <a href="https://github.com/ai-automation-tools/mcp-toolkit/issues">Request Feature</a>
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/status-active-2ea44f?style=for-the-badge" alt="Status: active">
   <a href="docs/ROADMAP.md"><img src="https://img.shields.io/badge/plan-ROADMAP-8B5CF6?style=for-the-badge" alt="Roadmap"></a>
-  <a href="https://mcp-frisk-demo.ai-automation-tools.dev/"><img src="https://img.shields.io/badge/demo-live-2ea44f?style=for-the-badge" alt="Live Demo"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f?style=for-the-badge" alt="License: MIT"></a>
+  <a href="https://mcp-toolkit-demo.ai-automation-tools.dev/mcp-frisk/"><img src="https://img.shields.io/badge/demo-live-2ea44f?style=for-the-badge" alt="Live Demo"></a>
+  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f?style=for-the-badge" alt="License: MIT"></a>
 </p>
 
 <p align="center">
@@ -90,7 +90,7 @@ in the page.
 - Move your keys into a keychain or edit your configs.
 - Check servers against a "poisoned marketplace" list. No sourced list exists yet.
 - Run as a hosted service, with accounts or telemetry. There is no cloud tier.
-- Watch a server's tool definitions after you approve it. [mcp-tool-rugpull-gate](https://github.com/ai-automation-tools/mcp-tool-rugpull-gate) locks them and diffs the next `tools/list`.
+- Watch a server's tool definitions after you approve it. [mcp-tool-rugpull-gate](../mcp-tool-rugpull-gate/) (in this repo) locks them and diffs the next `tools/list`.
 
 <a id="responsible-use"></a>
 
@@ -109,12 +109,13 @@ authorized to review.
 ## 🚀 Quick start
 
 mcp-frisk needs Node 22.18 or newer. It isn't on npm yet; until it is, build the package from a
-clone and install that:
+clone of [mcp-toolkit](../../README.md), the suite it lives in, and install that:
 
 ```bash
-git clone https://github.com/ai-automation-tools/mcp-frisk.git
-cd mcp-frisk
+git clone https://github.com/ai-automation-tools/mcp-toolkit.git
+cd mcp-toolkit
 npm ci                               # dev dependencies only; mcp-frisk has no runtime dependencies
+cd tools/mcp-frisk
 npm run build                        # compiles src/ to dist/, and the demo page to _site/
 npm pack                             # writes mcpfrisk-0.0.0.tgz
 npm install -g ./mcpfrisk-0.0.0.tgz  # puts mcpfrisk on your PATH
@@ -222,8 +223,8 @@ by default), so the failure alert is the prompt to look:
 
 | Template | Runs |
 |:---|:---|
-| [Weekly frisk of your MCP configs](https://cronsole.ai-automation-tools.dev/#/t/mcp-frisk-weekly-frisk) | `node "<clone>/dist/cli.js" --repo "<clone>" --fail-on high`: your own per-user configs only, since the clone ships no repo config |
-| [Weekly frisk of a repo's MCP configs](https://cronsole.ai-automation-tools.dev/#/t/mcp-frisk-repo-frisk) | `node "<clone>/dist/cli.js" --repo "<repo>" --home "<clone>/no-such-home" --fail-on high`: that repo's configs only |
+| [Weekly frisk of your MCP configs](https://cronsole.ai-automation-tools.dev/#/t/mcp-frisk-weekly-frisk) | `node "<clone>/tools/mcp-frisk/dist/cli.js" --repo "<clone>" --fail-on high`: your own per-user configs only, since the clone ships no repo config |
+| [Weekly frisk of a repo's MCP configs](https://cronsole.ai-automation-tools.dev/#/t/mcp-frisk-repo-frisk) | `node "<clone>/tools/mcp-frisk/dist/cli.js" --repo "<repo>" --home "<clone>/no-such-home" --fail-on high`: that repo's configs only |
 
 Both are in the `mcp-frisk` pack. They need the clone built as in the Quick start (`npm ci`,
 `npm run build`). The catalog's source is [`scripts/build-registry.ts`](scripts/build-registry.ts),
@@ -294,5 +295,5 @@ Agents working this repo read [AGENTS.md](AGENTS.md) first. Security reports go 
 ---
 
 <p align="center">
-  Built with <a href="https://www.typescriptlang.org/">TypeScript</a> · <a href="docs/README.md">Docs</a> · <a href="LICENSE">MIT License</a> · part of <a href="https://github.com/ai-automation-tools">ai-automation-tools</a>
+  Built with <a href="https://www.typescriptlang.org/">TypeScript</a> · <a href="docs/README.md">Docs</a> · <a href="../../LICENSE">MIT License</a> · part of <a href="https://github.com/ai-automation-tools">ai-automation-tools</a>
 </p>

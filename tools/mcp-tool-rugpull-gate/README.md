@@ -13,16 +13,16 @@
 <p align="center">
   <a href="docs/ROADMAP.md">Roadmap</a>
   ·
-  <a href="https://github.com/ai-automation-tools/mcp-tool-rugpull-gate/issues">Report Bug</a>
+  <a href="https://github.com/ai-automation-tools/mcp-toolkit/issues">Report Bug</a>
   ·
-  <a href="https://github.com/ai-automation-tools/mcp-tool-rugpull-gate/issues">Request Feature</a>
+  <a href="https://github.com/ai-automation-tools/mcp-toolkit/issues">Request Feature</a>
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/status-active-2ea44f?style=for-the-badge" alt="Status: active">
   <a href="docs/ROADMAP.md"><img src="https://img.shields.io/badge/plan-ROADMAP-8B5CF6?style=for-the-badge" alt="Roadmap"></a>
-  <a href="https://mcp-tool-rugpull-gate-demo.ai-automation-tools.dev/"><img src="https://img.shields.io/badge/demo-live-2ea44f?style=for-the-badge" alt="Live Demo"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f?style=for-the-badge" alt="License: MIT"></a>
+  <a href="https://mcp-toolkit-demo.ai-automation-tools.dev/mcp-tool-rugpull-gate/"><img src="https://img.shields.io/badge/demo-live-2ea44f?style=for-the-badge" alt="Live Demo"></a>
+  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f?style=for-the-badge" alt="License: MIT"></a>
 </p>
 
 <p align="center">
@@ -68,21 +68,24 @@ with any static file server on `localhost` (browsers won't load ES modules from 
 - Catch a tool that was already poisoned when you first locked it.
 - See a server whose code changed behind an unchanged definition.
 - Touch the network, or ask for an account.
-- Lint an MCP config for shell wrappers or plaintext keys. [mcp-frisk](https://github.com/ai-automation-tools/mcp-frisk) does that before you first use a server.
+- Lint an MCP config for shell wrappers or plaintext keys. [mcp-frisk](../mcp-frisk/) (in this repo) does that before you first use a server.
 
 ## 🚀 Quick start
 
-It isn't on npm yet (v0.1 is published after release). Install it from a clone, with Node 22.18
-or newer:
+It isn't on npm yet (v0.1 is published after release). Install it from a clone of
+[mcp-toolkit](../../README.md), the suite it lives in, with Node 22.18 or newer:
 
 ```bash
+git clone https://github.com/ai-automation-tools/mcp-toolkit.git
+cd mcp-toolkit
 npm ci                 # dev dependencies only; the CLI has no runtime dependencies
+cd tools/mcp-tool-rugpull-gate
 npm run build          # compiles src/ to dist/
 npm pack               # writes mcp-tool-rugpull-gate-0.0.0.tgz
 npm install --global ./mcp-tool-rugpull-gate-0.0.0.tgz   # puts rugpull-gate on your PATH
 ```
 
-Then, from the clone, lock the fictional helpdesk fixture and check its planted drift:
+Then, from `tools/mcp-tool-rugpull-gate/`, lock the fictional helpdesk fixture and check its planted drift:
 
 ```bash
 rugpull-gate lock tests/fixtures/helpdesk-v1.json --server fernhill-helpdesk
@@ -181,7 +184,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: ai-automation-tools/mcp-tool-rugpull-gate@main   # pin a commit SHA
+      - uses: ai-automation-tools/mcp-toolkit/tools/mcp-tool-rugpull-gate@main   # pin a commit SHA
         with:
           tools-list: mcp/helpdesk.tools-list.json
       - if: ${{ !cancelled() }}
@@ -237,7 +240,7 @@ npm run build   # tsc to dist/, then the demo to _site/ with the core copied int
 CI runs those three on Ubuntu and Windows, then runs the built CLI's `check --format inventory`
 on the planted-drift fixture and fails unless `scripts/validate-inventory.ts` finds the output
 valid against the vendored schema and the `close_ticket` `notify_webhook` finding in it. It then
-runs the Action (`uses: ./`) and requires it to pass on the reformatted fixture, fail on the
+runs the Action (`uses: ./tools/mcp-tool-rugpull-gate`) and requires it to pass on the reformatted fixture, fail on the
 planted drift, and write SARIF that `scripts/validate-sarif.ts` finds valid against SARIF 2.1.0
 with the `notify_webhook` result in it.
 
@@ -247,5 +250,5 @@ Agents working this repo read [AGENTS.md](AGENTS.md) first. Security reports go 
 ---
 
 <p align="center">
-  Built with <a href="https://www.typescriptlang.org/">TypeScript</a> · <a href="docs/README.md">Docs</a> · <a href="LICENSE">MIT License</a> · part of <a href="https://github.com/ai-automation-tools">ai-automation-tools</a>
+  Built with <a href="https://www.typescriptlang.org/">TypeScript</a> · <a href="docs/README.md">Docs</a> · <a href="../../LICENSE">MIT License</a> · part of <a href="https://github.com/ai-automation-tools">ai-automation-tools</a>
 </p>

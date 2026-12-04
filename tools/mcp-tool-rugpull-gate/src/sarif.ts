@@ -8,7 +8,7 @@ import type { ToolResult } from "./diff.ts";
 import { RULES, type Risk, type RuleId } from "./risk.ts";
 
 export const SARIF_SCHEMA = "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json";
-const REPO = "https://github.com/ai-automation-tools/mcp-tool-rugpull-gate";
+const REPO = "https://github.com/ai-automation-tools/mcp-toolkit";
 
 const LEVEL: Record<Risk, "error" | "warning" | "note" | "none"> = { high: "error", medium: "warning", low: "note", none: "none" };
 // GitHub bands security-severity: 7.0 and up is high, 4.0 to 6.9 medium, below 4.0 low.

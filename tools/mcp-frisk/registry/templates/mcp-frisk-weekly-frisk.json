@@ -2,7 +2,7 @@
   "schemaVersion": "1.0",
   "id": "mcp-frisk-weekly-frisk",
   "name": "mcp-frisk: Weekly Frisk of Your MCP Configs",
-  "description": "Runs `mcpfrisk` once a week over the MCP configs your own coding agents load (Claude Code's ~/.claude.json, Claude Desktop, Cursor and VS Code) and fails the run when a server is shaped like shell injection, runs inline code or holds a plaintext API key at or above the chosen severity, so the failure alert is the prompt to look. The log is the text report, one finding per line with file and line. Repo configs aren't read: --repo points at the mcp-frisk clone, which ships none. Reads files only: it never starts or connects to a server, runs a configured command or makes a network call, and prints keys as prefix plus last four. Needs Node 22.18 or newer and a clone of mcp-frisk with `npm ci` and `npm run build` run in it.",
+  "description": "Runs `mcpfrisk` once a week over the MCP configs your own coding agents load (Claude Code's ~/.claude.json, Claude Desktop, Cursor and VS Code) and fails the run when a server is shaped like shell injection, runs inline code or holds a plaintext API key at or above the chosen severity, so the failure alert is the prompt to look. The log is the text report, one finding per line with file and line. Repo configs aren't read: --repo points at the mcp-toolkit clone, which ships none. Reads files only: it never starts or connects to a server, runs a configured command or makes a network call, and prints keys as prefix plus last four. Needs Node 22.18 or newer and a clone of mcp-toolkit, which holds mcp-frisk, with `npm ci` and `npm run build` run at its root.",
   "runtime": "node",
   "os": "cross-platform",
   "category": "monitoring",
@@ -18,14 +18,14 @@
     "kind": "schedule",
     "cron": "0 8 * * 1"
   },
-  "commandTemplate": "node \"{{repoPath}}/dist/cli.js\" --repo \"{{repoPath}}\" --fail-on \"{{failOn}}\"",
+  "commandTemplate": "node \"{{repoPath}}/tools/mcp-frisk/dist/cli.js\" --repo \"{{repoPath}}\" --fail-on \"{{failOn}}\"",
   "parameters": [
     {
       "key": "repoPath",
-      "label": "mcp-frisk clone",
+      "label": "mcp-toolkit clone",
       "type": "path",
       "required": true,
-      "help": "Absolute path to your clone of ai-automation-tools/mcp-frisk, with `npm ci` and `npm run build` run in it."
+      "help": "Absolute path to your clone of ai-automation-tools/mcp-toolkit (mcp-frisk is in its tools/mcp-frisk/), with `npm ci` and `npm run build` run at its root."
     },
     {
       "key": "failOn",
@@ -53,5 +53,5 @@
     "retries": 0
   },
   "author": "ai-automation-tools",
-  "version": "0.1.0"
+  "version": "0.2.0"
 }

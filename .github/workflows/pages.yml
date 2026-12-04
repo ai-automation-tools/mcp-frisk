@@ -1,13 +1,12 @@
 name: Pages
 
-# Publishes the demo on every push to main: `npm run build` compiles src/ and copies site/
-# with the browser-safe modules into _site/, the page's <meta name="build"> gets the
-# commit it was built from, and _site/ goes to GitHub Pages. Every page path is relative,
-# so it works under /mcp-frisk/ and on a custom domain alike.
-
+# Publishes every tool's static demo on each push to main: tools/<tool>/_site/ is served at /<tool>/,
+# and site/index.html at / links to each one. Demo pages use relative paths only, so they work under a
+# sub-path. Each demo page gets the commit it was built from in <meta name="build">.
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -19,24 +18,42 @@ concurrency:
 
 jobs:
   build:
+    name: Build the demos
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npm run build
-      - name: Stamp the build
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Assemble the site
         run: |
-          sed -i "s/__BUILD_SHA__/${GITHUB_SHA}/" _site/index.html
-          grep -q "<meta name=\"build\" content=\"${GITHUB_SHA}\">" _site/index.html
-      - uses: actions/upload-pages-artifact@v3
+          set -euo pipefail
+          mkdir -p _pages
+          cp site/index.html site/favicon.svg _pages/
+          for tool in mcp-frisk mcp-tool-rugpull-gate; do
+            cp -r "tools/$tool/_site" "_pages/$tool"
+            sed -i "s/__BUILD_SHA__/${GITHUB_SHA}/" "_pages/$tool/index.html"
+            grep -q "<meta name=\"build\" content=\"${GITHUB_SHA}\">" "_pages/$tool/index.html"
+          done
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v5
         with:
-          path: _site
+          path: _pages
 
   deploy:
+    name: Deploy to GitHub Pages
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -46,5 +63,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5

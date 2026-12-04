@@ -9,7 +9,7 @@ description: >-
   "scan / audit / lint / frisk my MCP config", "check this repo's .mcp.json before I open
   it", "are there API keys in my MCP settings", "is this MCP server safe to run", "gate CI
   on MCP config", wants an agent inventory JSON of MCP servers, or needs to read
-  mcpfrisk output or exit codes. Source: github.com/ai-automation-tools/mcp-frisk (MIT).
+  mcpfrisk output or exit codes. Source: github.com/ai-automation-tools/mcp-toolkit, tools/mcp-frisk (MIT).
 ---
 
 # mcp-frisk
@@ -25,21 +25,21 @@ a server.
 
 ## Install
 
-Node 22.18 or newer. **Not on npm yet**, and the repo is private while it incubates, so
-installing needs read access to `ai-automation-tools/mcp-frisk`. Build from a clone (the
-README's Quick start):
+Node 22.18 or newer. **Not on npm yet.** It lives in the public `ai-automation-tools/mcp-toolkit`
+suite, under `tools/mcp-frisk/`. Build from a clone (the README's Quick start):
 
 ```bash
-git clone https://github.com/ai-automation-tools/mcp-frisk.git
-cd mcp-frisk
+git clone https://github.com/ai-automation-tools/mcp-toolkit.git
+cd mcp-toolkit
 npm ci                               # dev dependencies only; no runtime dependencies
+cd tools/mcp-frisk
 npm run build                        # src/ -> dist/, demo page -> _site/
 npm pack                             # writes mcpfrisk-<version>.tgz
 npm install -g ./mcpfrisk-<version>.tgz
 mcpfrisk --version
 ```
 
-Without installing: `node dist/cli.js [options] [file ...]` from the built clone. The package
+Without installing: `node dist/cli.js [options] [file ...]` from `tools/mcp-frisk/` in the built clone. The package
 name is `mcpfrisk`; don't suggest `npx mcpfrisk` or `npm install mcpfrisk` until the README
 says it's published. If the user can't reach the repo, say so instead of guessing another source.
 

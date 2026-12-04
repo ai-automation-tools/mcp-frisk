@@ -1,0 +1,81 @@
+<a id="readme-top"></a>
+
+<h1 align="center">🔌 MCP Toolkit</h1>
+
+<p align="center">
+  <em>Offline checks for the MCP servers your coding agents load: one before you first trust a server,<br>one every time its tools change. Neither starts a server, needs an account or touches the network.</em>
+</p>
+
+<p align="center">
+  <a href="https://mcp-toolkit-demo.ai-automation-tools.dev/"><strong>Live demos »</strong></a>
+  ·
+  <a href="docs/ROADMAP.md">Roadmap</a>
+  ·
+  <a href="https://github.com/ai-automation-tools/mcp-toolkit/issues">Report Bug</a>
+  ·
+  <a href="https://github.com/ai-automation-tools/mcp-toolkit/issues">Request Feature</a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/tools-2-2ea44f?style=for-the-badge" alt="Tools: 2">
+  <a href="https://mcp-toolkit-demo.ai-automation-tools.dev/"><img src="https://img.shields.io/badge/demos-live-2ea44f?style=for-the-badge" alt="Live demos"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f?style=for-the-badge" alt="License: MIT"></a>
+</p>
+
+---
+
+## 🧰 The tools
+
+| Tool | Question it answers | Run it as | Docs |
+|:---|:---|:---|:---|
+| 🔍 [**mcp-frisk**](tools/mcp-frisk/) | Is any MCP config on this machine or in this repo shaped like shell injection, running inline code or holding a plaintext key? | `mcpfrisk` | [README](tools/mcp-frisk/README.md) · [demo](https://mcp-toolkit-demo.ai-automation-tools.dev/mcp-frisk/) |
+| 🔒 [**mcp-tool-rugpull-gate**](tools/mcp-tool-rugpull-gate/) | I approved this server's tools. What has it changed since, and how risky is the change? | `rugpull-gate check`, or the GitHub Action | [README](tools/mcp-tool-rugpull-gate/README.md) · [demo](https://mcp-toolkit-demo.ai-automation-tools.dev/mcp-tool-rugpull-gate/) |
+
+They cover the two moments a server can hurt you: mcp-frisk before you first use it, rugpull-gate
+after you've approved it. Both write the Agent Security Suite's
+[inventory format](https://ai-automation-tools.dev/schemas/agent-inventory/v0.1.json), so their
+findings land in the same place as the org's other security tools.
+
+## 🚀 Quick start
+
+Neither tool is on npm yet. Build both from a clone, with Node 22.18 or newer:
+
+```bash
+git clone https://github.com/ai-automation-tools/mcp-toolkit.git
+cd mcp-toolkit
+npm install        # one install for every tool (npm workspaces)
+npm run build      # builds every tool
+npm test           # tests every tool
+```
+
+Then run a tool from its folder, as its README shows: `cd tools/mcp-frisk` or
+`cd tools/mcp-tool-rugpull-gate`. In GitHub Actions, rugpull-gate runs without a clone:
+
+```yaml
+- uses: ai-automation-tools/mcp-toolkit/tools/mcp-tool-rugpull-gate@main   # pin a commit SHA
+  with:
+    tools-list: mcp/helpdesk.tools-list.json
+```
+
+## 🗂️ What's in here
+
+| Path | What it is |
+|:---|:---|
+| [`tools/<tool>/`](tools/) | One folder per tool: its own `package.json`, source, tests, demo page, docs, agent skill and `SECURITY.md` (mcp-frisk adds its Cronsole catalog, rugpull-gate its `action.yml`) |
+| [`site/`](site/) | The demo index that links each tool's demo |
+| [`docs/`](docs/) | The suite [roadmap](docs/ROADMAP.md) and [changelog](docs/CHANGELOG.md). Each tool keeps its own under `tools/<tool>/docs/` |
+| [`.github/workflows/`](.github/workflows/) | CI over every tool (Ubuntu and Windows, plus the Action run the way another repo runs it), the demo site, and the Cronsole catalog publish and drift checks |
+
+## ➕ Adding a tool
+
+A new MCP tool comes here as `tools/<name>/`, not as a new repo. It needs a `package.json` with
+`build`, `test` and `lint` scripts (the root runs them across every workspace), a demo built to
+`_site/` that uses relative paths only, a row in the table above, a link in
+[`site/index.html`](site/index.html), and its name in the copy loop in
+[`pages.yml`](.github/workflows/pages.yml).
+
+## 📄 License
+
+MIT. See [LICENSE](LICENSE).
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>

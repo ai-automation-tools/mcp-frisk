@@ -45,8 +45,8 @@ type Template = {
 };
 
 const REPO_PATH: Parameter = {
-  key: "repoPath", label: "mcp-frisk clone", type: "path", required: true,
-  help: "Absolute path to your clone of ai-automation-tools/mcp-frisk, with `npm ci` and `npm run build` run in it.",
+  key: "repoPath", label: "mcp-toolkit clone", type: "path", required: true,
+  help: "Absolute path to your clone of ai-automation-tools/mcp-toolkit (mcp-frisk is in its tools/mcp-frisk/), with `npm ci` and `npm run build` run at its root.",
 };
 // No `critical`: no rule raises one, so it would never fail a run.
 const FAIL_ON: Parameter = {
@@ -54,7 +54,7 @@ const FAIL_ON: Parameter = {
   help: "The run fails when a finding is at or above this severity. high covers shell wrappers, inline code, plaintext keys and auto-enabled project servers.",
 };
 const NEEDS = "Reads files only: it never starts or connects to a server, runs a configured command or makes a network call, "
-  + "and prints keys as prefix plus last four. Needs Node 22.18 or newer and a clone of mcp-frisk with `npm ci` and `npm run build` run in it.";
+  + "and prints keys as prefix plus last four. Needs Node 22.18 or newer and a clone of mcp-toolkit, which holds mcp-frisk, with `npm ci` and `npm run build` run at its root.";
 
 // Cronsole can't set a task's working folder, so neither template leaves discovery to it.
 export const TEMPLATES: Template[] = [
@@ -67,19 +67,19 @@ export const TEMPLATES: Template[] = [
       + "Claude Desktop, Cursor and VS Code) and fails the run when a server is shaped like shell injection, runs inline "
       + "code or holds a plaintext API key at or above the chosen severity, so the failure alert is the prompt to look. "
       + "The log is the text report, one finding per line with file and line. Repo configs aren't read: --repo points at "
-      + "the mcp-frisk clone, which ships none. " + NEEDS,
+      + "the mcp-toolkit clone, which ships none. " + NEEDS,
     runtime: "node",
     os: "cross-platform",
     category: "monitoring",
     tags: ["mcp-frisk", "mcp", "security", "secrets", "coding-agents"],
     icon: "ShieldCheck",
     trigger: { kind: "schedule", cron: "0 8 * * 1" },
-    commandTemplate: 'node "{{repoPath}}/dist/cli.js" --repo "{{repoPath}}" --fail-on "{{failOn}}"',
+    commandTemplate: 'node "{{repoPath}}/tools/mcp-frisk/dist/cli.js" --repo "{{repoPath}}" --fail-on "{{failOn}}"',
     parameters: [REPO_PATH, FAIL_ON],
     compatibleTargets: ["windows", "cronsole-native", "linux", "macos"],
     execution: { timeoutSec: 60, retries: 0 },
     author: "ai-automation-tools",
-    version: "0.1.0",
+    version: "0.2.0",
   },
   {
     schemaVersion: "1.0",
@@ -99,7 +99,7 @@ export const TEMPLATES: Template[] = [
     icon: "FolderSearch",
     trigger: { kind: "schedule", cron: "15 8 * * 1" },
     commandTemplate:
-      'node "{{repoPath}}/dist/cli.js" --repo "{{projectDir}}" --home "{{repoPath}}/no-such-home" --fail-on "{{failOn}}"',
+      'node "{{repoPath}}/tools/mcp-frisk/dist/cli.js" --repo "{{projectDir}}" --home "{{repoPath}}/no-such-home" --fail-on "{{failOn}}"',
     parameters: [
       REPO_PATH,
       {
@@ -111,7 +111,7 @@ export const TEMPLATES: Template[] = [
     compatibleTargets: ["windows", "cronsole-native", "linux", "macos"],
     execution: { timeoutSec: 60, retries: 0 },
     author: "ai-automation-tools",
-    version: "0.1.0",
+    version: "0.2.0",
   },
 ];
 
@@ -128,7 +128,7 @@ const PACKS = [
 const TARGETS = new Set(["windows", "cronsole-native", "macos", "linux", "claude-code", "chatgpt", "gemini"]);
 // These commands run on other people's machines. The only shape allowed is the built CLI in the
 // user's clone with flags the README documents, each value a parameter or a path in the clone.
-const COMMAND_SHAPE = /^node "\{\{repoPath\}\}\/dist\/cli\.js"( --(repo|home|fail-on) "\{\{\w+\}\}(\/[\w.-]+)*")*$/;
+const COMMAND_SHAPE = /^node "\{\{repoPath\}\}\/tools\/mcp-frisk\/dist\/cli\.js"( --(repo|home|fail-on) "\{\{\w+\}\}(\/[\w.-]+)*")*$/;
 
 export function validate(t: Template): string[] {
   const errs: string[] = [];
@@ -141,7 +141,7 @@ export function validate(t: Template): string[] {
   const used = [...t.commandTemplate.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]);
   req(used.every((k) => keys.has(k)), `placeholders without parameters: ${used.filter((k) => !keys.has(k))}`);
   req(t.parameters.every((p) => !p.options || p.options.includes(p.default ?? "")), "a select parameter's default must be one of its options");
-  req(COMMAND_SHAPE.test(t.commandTemplate), 'commandTemplate must be node "{{repoPath}}/dist/cli.js", then --repo, --home or --fail-on "{{param}}" pairs');
+  req(COMMAND_SHAPE.test(t.commandTemplate), 'commandTemplate must be node "{{repoPath}}/tools/mcp-frisk/dist/cli.js", then --repo, --home or --fail-on "{{param}}" pairs');
   return errs;
 }
 
