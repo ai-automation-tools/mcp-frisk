@@ -1,7 +1,7 @@
 name: Registry drift
 
 # Daily: is the Cronsole catalog the homepage serves
-# (mcp-frisk.ai-automation-tools.dev/registry/) the one in registry/ on main, with the CORS
+# (mcp-frisk.ai-automation-tools.dev/registry/) the one in tools/mcp-frisk/registry/ on main, with the CORS
 # header the Cronsole gallery needs? A publish that failed or never ran leaves registry/ correct and the
 # public copy stale, and nothing inside the repo can see that. A failure here means run the Publish
 # registry workflow (and check its deploy key). Copied from edge-spectrum's, with the check folded into
@@ -20,19 +20,20 @@ permissions:
 jobs:
   # Not `verify`: that is the CI job's name, and a skipped job here must never stand in for it.
   live:
-    if: github.repository == 'ai-automation-tools/mcp-frisk'
+    if: github.repository_owner == 'ai-automation-tools'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: main
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       # Pages takes a minute or two to rebuild after a publish.
       - name: Wait for Pages after a publish
         if: github.event_name == 'workflow_run'
         run: sleep 180
-      - name: Hosted catalog matches registry/
+      - name: "mcp-frisk: hosted catalog matches tools/mcp-frisk/registry/"
+        working-directory: tools/mcp-frisk
         run: node scripts/build-registry.ts --published

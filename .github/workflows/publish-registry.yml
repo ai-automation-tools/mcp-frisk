@@ -1,4 +1,4 @@
-# Publish the Cronsole template catalog in registry/ to the homepage host,
+# Publish mcp-frisk's Cronsole template catalog in tools/mcp-frisk/registry/ to its homepage host,
 # https://mcp-frisk.ai-automation-tools.dev/registry/, on the merge that changes it.
 #
 # The homepage is the private ai-automation-tools/mcp-frisk-site repo, served by GitHub Pages
@@ -11,7 +11,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'registry/**'
+      - 'tools/mcp-frisk/registry/**'
       - '.github/workflows/publish-registry.yml'
   workflow_dispatch:
 
@@ -30,24 +30,24 @@ permissions:
 jobs:
   publish:
     name: Mirror registry/ to mcp-frisk-site
-    if: github.repository == 'ai-automation-tools/mcp-frisk' && github.ref == 'refs/heads/main'
+    if: github.repository_owner == 'ai-automation-tools' && github.ref == 'refs/heads/main'
     environment: registry-publish
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Checkout (source of truth)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: source
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
 
       # Never publish a catalog the builder wouldn't write. The builder has no dependencies to install.
       - name: registry/ is current
-        working-directory: source
+        working-directory: source/tools/mcp-frisk
         run: node scripts/build-registry.ts --check
 
       # A missing key fails here, by name, not at the push as an opaque permission denial.
@@ -61,7 +61,7 @@ jobs:
           fi
 
       - name: Checkout the site repo (publish target)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: ai-automation-tools/mcp-frisk-site
           ssh-key: ${{ secrets.SITE_ORG_DEPLOY_KEY }}
@@ -92,7 +92,7 @@ jobs:
         run: |
           set -euo pipefail
           rm -rf target/registry
-          cp -r source/registry target/registry
+          cp -r source/tools/mcp-frisk/registry target/registry
 
       - name: Commit and push if changed
         working-directory: target
@@ -105,6 +105,6 @@ jobs:
             echo 'The site already serves this catalog: nothing to publish.'
             exit 0
           fi
-          git commit -q -m "Publish the Cronsole catalog (mcp-frisk@${GITHUB_SHA:0:7})"
+          git commit -q -m "Publish the Cronsole catalog (mcp-toolkit@${GITHUB_SHA:0:7})"
           git push -q origin HEAD:main
           echo "Published. GitHub Pages rebuilds shortly: https://$(cat CNAME)/registry/index.json"

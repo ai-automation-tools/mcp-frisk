@@ -7,5 +7,5 @@ useDefault = true
 [[allowlists]]
 description = "Planted fake keys in the secret-rule fixtures"
 condition = "AND"
-paths = ['''^tests/fixtures/rules/(plaintext-secret|high-entropy-string)\.(fires|passes)\.json$''']
+paths = ['''^tools/mcp-frisk/tests/fixtures/rules/(plaintext-secret|high-entropy-string)\.(fires|passes)\.json$''']
 regexes = ['''FAKE''']

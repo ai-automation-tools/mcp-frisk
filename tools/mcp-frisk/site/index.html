@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="build" content="__BUILD_SHA__">
+  <title>mcp-frisk: lint an MCP config without running it</title>
+  <meta name="description" content="An offline linter for MCP configs: flags shell-injection shapes, inline code, plaintext secrets and auto-start settings without starting any server.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <style>
+    :root { color-scheme: dark; --bg: #060606; --surface: #0b0b0c; --line: #18181b; --fg: #fafafa; --mid: #a1a1aa; --dim: #71717a; --accent: #cbd5e1; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100dvh; display: flex; flex-direction: column; background: var(--bg);
+           background-image: radial-gradient(rgba(255,255,255,0.06) 1.2px, transparent 0); background-size: 22px 22px;
+           color: var(--fg); font: 15px/1.6 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+
+    /* Org source bar: ai-automation-tools.github.io docs/SOURCE-BAR.md. Full-bleed, top of page, in flow. */
+    .src-bar        { display: flex; align-items: center; gap: 16px; height: 34px; padding: 0 16px;
+                      background: var(--surface); border-bottom: 1px solid var(--line); font-size: 12px; }
+    .src-note       { margin: 0; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--dim); }
+    .src-note strong{ font-weight: 600; color: var(--accent); }
+    .src-link       { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 6px; color: var(--mid); text-decoration: none; }
+    .src-link:hover, .src-link:focus-visible { color: var(--fg); }
+
+    main { flex: 1; width: 100%; max-width: 960px; margin: 0 auto; padding: 40px 20px 56px; }
+    header { display: flex; gap: 16px; align-items: center; margin-bottom: 12px; }
+    header img { width: 56px; height: 56px; flex: none; }
+    h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
+    p { margin: 0 0 12px; color: var(--mid); }
+    .controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin: 20px 0 10px; }
+    button { padding: 6px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--fg); font: inherit; cursor: pointer; }
+    button:hover, button:focus-visible { border-color: var(--accent); }
+    label { color: var(--mid); }
+    textarea, pre { width: 100%; margin: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface);
+                    color: var(--fg); font: 13px/1.5 "JetBrains Mono", ui-monospace, monospace; }
+    textarea { min-height: 260px; resize: vertical; }
+    pre { margin-top: 12px; min-height: 80px; overflow-x: auto; white-space: pre; color: var(--accent); }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    /* iOS zooms into any field under 16px */
+    @media (max-width: 640px) { textarea { font-size: 16px; } }
+  </style>
+</head>
+<body>
+
+<div class="src-bar">
+  <p class="src-note"><strong>Demo</strong> &middot; runs in your browser, nothing you paste leaves the page.</p>
+  <a class="src-link" href="https://github.com/ai-automation-tools/mcp-toolkit/tree/main/tools/mcp-frisk" target="_blank" rel="noopener">
+    <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+    View source
+  </a>
+</div>
+
+<main>
+  <header>
+    <img src="favicon.svg" alt="mcp-frisk icon: a magnifying glass">
+    <h1>Lint an MCP config without running it</h1>
+  </header>
+  <p>Paste an MCP config (<code>.mcp.json</code>, Claude Desktop, Cursor, VS Code) and mcp-frisk flags <code>command</code> and <code>args</code> shaped like shell injection or carrying inline code, API keys sitting in plain text, and settings that start a repo's servers without asking. It runs the same rule code as the <code>mcpfrisk</code> CLI, here in your browser: nothing you paste is sent anywhere, and no server is started.</p>
+
+  <div class="controls">
+    <button type="button" id="sample">Load a sample config</button>
+    <label><input type="checkbox" id="project"> This is a repo's own config (<code>.mcp.json</code>, <code>.vscode/mcp.json</code>)</label>
+  </div>
+  <label class="sr-only" for="config">MCP config to frisk</label>
+  <textarea id="config" spellcheck="false" autocomplete="off" placeholder='{ "mcpServers": { ... } }'></textarea>
+  <pre id="findings" aria-live="polite">Findings show up here as you paste. The sample's keys are planted fakes.</pre>
+</main>
+
+<script type="module">
+  import { mount } from "./js/demo.js";
+  mount(document);
+</script>
+
+</body>
+</html>

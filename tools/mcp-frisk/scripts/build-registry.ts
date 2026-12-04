@@ -1,0 +1,240 @@
+// Builds the Cronsole template catalog (Registry v1) into registry/. publish-registry.yml mirrors it
+// into the private mcp-frisk-site repo, which serves it at HOSTED, where the Cronsole gallery
+// (https://cronsole.ai-automation-tools.dev/) reads it. Modelled on edge-spectrum's
+// site/scripts/build-registry.mjs, by way of scope-drift-trimmer's TypeScript port.
+//
+//   registry/templates/<id>.json   one template per file
+//   registry/packs/<id>.json       an importable bundle
+//   registry/index.json            every template and pack with the sha256 of its exact bytes
+//
+// Deterministic and LF (no timestamps): Cronsole verifies each file's sha256 over its bytes. Edit the
+// templates HERE, never the output. Also fails when the README stops linking a template, or a
+// template's command changed without its version moving (a user who imported it compares versions).
+//
+//   node scripts/build-registry.ts              write registry/
+//   node scripts/build-registry.ts --check      exit 1 if registry/ or a README link is stale
+//   node scripts/build-registry.ts --published  exit 1 if the hosted copy differs (network; CI only)
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+export const OUT = join(ROOT, "registry");
+export const HOSTED = "https://mcp-frisk.ai-automation-tools.dev/registry/";
+export const GALLERY = "https://cronsole.ai-automation-tools.dev/";
+
+type Parameter = { key: string; label: string; type: string; default?: string; options?: string[]; required: boolean; help: string };
+type Template = {
+  schemaVersion: "1.0";
+  id: string;
+  name: string;
+  description: string;
+  runtime: string;
+  os: string;
+  category: string;
+  tags: string[];
+  icon: string;
+  trigger: { kind: "schedule"; cron: string };
+  commandTemplate: string;
+  parameters: Parameter[];
+  compatibleTargets: string[];
+  execution: { timeoutSec: number; retries: number };
+  author: string;
+  version: string;
+};
+
+const REPO_PATH: Parameter = {
+  key: "repoPath", label: "mcp-toolkit clone", type: "path", required: true,
+  help: "Absolute path to your clone of ai-automation-tools/mcp-toolkit (mcp-frisk is in its tools/mcp-frisk/), with `npm ci` and `npm run build` run at its root.",
+};
+// No `critical`: no rule raises one, so it would never fail a run.
+const FAIL_ON: Parameter = {
+  key: "failOn", label: "Fail at severity", type: "select", default: "high", options: ["high", "medium", "low", "info"], required: true,
+  help: "The run fails when a finding is at or above this severity. high covers shell wrappers, inline code, plaintext keys and auto-enabled project servers.",
+};
+const NEEDS = "Reads files only: it never starts or connects to a server, runs a configured command or makes a network call, "
+  + "and prints keys as prefix plus last four. Needs Node 22.18 or newer and a clone of mcp-toolkit, which holds mcp-frisk, with `npm ci` and `npm run build` run at its root.";
+
+// Cronsole can't set a task's working folder, so neither template leaves discovery to it.
+export const TEMPLATES: Template[] = [
+  {
+    schemaVersion: "1.0",
+    id: "mcp-frisk-weekly-frisk",
+    name: "mcp-frisk: Weekly Frisk of Your MCP Configs",
+    description:
+      "Runs `mcpfrisk` once a week over the MCP configs your own coding agents load (Claude Code's ~/.claude.json, "
+      + "Claude Desktop, Cursor and VS Code) and fails the run when a server is shaped like shell injection, runs inline "
+      + "code or holds a plaintext API key at or above the chosen severity, so the failure alert is the prompt to look. "
+      + "The log is the text report, one finding per line with file and line. Repo configs aren't read: --repo points at "
+      + "the mcp-toolkit clone, which ships none. " + NEEDS,
+    runtime: "node",
+    os: "cross-platform",
+    category: "monitoring",
+    tags: ["mcp-frisk", "mcp", "security", "secrets", "coding-agents"],
+    icon: "ShieldCheck",
+    trigger: { kind: "schedule", cron: "0 8 * * 1" },
+    commandTemplate: 'node "{{repoPath}}/tools/mcp-frisk/dist/cli.js" --repo "{{repoPath}}" --fail-on "{{failOn}}"',
+    parameters: [REPO_PATH, FAIL_ON],
+    compatibleTargets: ["windows", "cronsole-native", "linux", "macos"],
+    execution: { timeoutSec: 60, retries: 0 },
+    author: "ai-automation-tools",
+    version: "0.2.0",
+  },
+  {
+    schemaVersion: "1.0",
+    id: "mcp-frisk-repo-frisk",
+    name: "mcp-frisk: Weekly Frisk of a Repo's MCP Configs",
+    description:
+      "Runs `mcpfrisk` once a week over one repo's own MCP configs (.mcp.json, .claude/settings.json and "
+      + "settings.local.json, .vscode/mcp.json, .cursor/mcp.json) and nothing else: --home points at a folder that "
+      + "doesn't exist, so your per-user configs stay out of it. Flags servers the repo ships, inline code such as "
+      + "`node -e`, shell-injection shapes, plaintext keys and a settings file that starts the repo's servers without "
+      + "asking, and fails the run at or above the chosen severity. A repo folder that isn't there fails the run too. "
+      + NEEDS,
+    runtime: "node",
+    os: "cross-platform",
+    category: "monitoring",
+    tags: ["mcp-frisk", "mcp", "security", "repo", "coding-agents"],
+    icon: "FolderSearch",
+    trigger: { kind: "schedule", cron: "15 8 * * 1" },
+    commandTemplate:
+      'node "{{repoPath}}/tools/mcp-frisk/dist/cli.js" --repo "{{projectDir}}" --home "{{repoPath}}/no-such-home" --fail-on "{{failOn}}"',
+    parameters: [
+      REPO_PATH,
+      {
+        key: "projectDir", label: "Repo to frisk", type: "path", required: true,
+        help: "Absolute path to the repo whose MCP configs are checked: the folder holding its .mcp.json.",
+      },
+      FAIL_ON,
+    ],
+    compatibleTargets: ["windows", "cronsole-native", "linux", "macos"],
+    execution: { timeoutSec: 60, retries: 0 },
+    author: "ai-automation-tools",
+    version: "0.2.0",
+  },
+];
+
+const PACKS = [
+  {
+    id: "mcp-frisk",
+    name: "mcp-frisk: Weekly MCP Config Frisk",
+    description: "A weekly offline check of the MCP configs your coding agents load and of a repo's own, failing the run when one needs a look.",
+    templateIds: ["mcp-frisk-weekly-frisk", "mcp-frisk-repo-frisk"],
+  },
+];
+
+// Mirrors cronsole backend/src/catalog/schema.ts (Registry v1).
+const TARGETS = new Set(["windows", "cronsole-native", "macos", "linux", "claude-code", "chatgpt", "gemini"]);
+// These commands run on other people's machines. The only shape allowed is the built CLI in the
+// user's clone with flags the README documents, each value a parameter or a path in the clone.
+const COMMAND_SHAPE = /^node "\{\{repoPath\}\}\/tools\/mcp-frisk\/dist\/cli\.js"( --(repo|home|fail-on) "\{\{\w+\}\}(\/[\w.-]+)*")*$/;
+
+export function validate(t: Template): string[] {
+  const errs: string[] = [];
+  const req = (ok: unknown, msg: string) => { if (!ok) errs.push(`${t.id}: ${msg}`); };
+  req(/^mcp-frisk(-[a-z0-9]+)+$/.test(t.id), "id must match mcp-frisk-<name> so it can't collide with Cronsole ids");
+  req(t.schemaVersion === "1.0" && t.name, "schemaVersion 1.0 and a name are required");
+  req(t.trigger?.kind === "schedule" && t.trigger.cron.split(" ").length === 5, "trigger must be a 5-field schedule");
+  req(t.compatibleTargets.length && t.compatibleTargets.every((x) => TARGETS.has(x)), "bad compatibleTargets");
+  const keys = new Set(t.parameters.map((p) => p.key));
+  const used = [...t.commandTemplate.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]);
+  req(used.every((k) => keys.has(k)), `placeholders without parameters: ${used.filter((k) => !keys.has(k))}`);
+  req(t.parameters.every((p) => !p.options || p.options.includes(p.default ?? "")), "a select parameter's default must be one of its options");
+  req(COMMAND_SHAPE.test(t.commandTemplate), 'commandTemplate must be node "{{repoPath}}/tools/mcp-frisk/dist/cli.js", then --repo, --home or --fail-on "{{param}}" pairs');
+  return errs;
+}
+
+const dump = (obj: unknown) => `${JSON.stringify(obj, null, 2)}\n`;
+const sha = (bytes: string | Buffer) => createHash("sha256").update(bytes).digest("hex");
+
+/** Every registry file's path (relative to registry/) and exact bytes. Throws when a template is invalid. */
+export function build(): Map<string, string> {
+  const errs = TEMPLATES.flatMap(validate);
+  const ids = new Set(TEMPLATES.map((t) => t.id));
+  for (const p of PACKS) for (const id of p.templateIds) if (!ids.has(id)) errs.push(`pack ${p.id}: unknown template ${id}`);
+  const readme = readFileSync(join(ROOT, "README.md"), "utf8");
+  for (const id of ids) if (!readme.includes(`${GALLERY}#/t/${id}`)) errs.push(`README.md does not link ${GALLERY}#/t/${id}`);
+  // The committed output is the last published version of each template.
+  for (const t of TEMPLATES) {
+    const file = join(OUT, "templates", `${t.id}.json`);
+    if (!existsSync(file)) continue;
+    const prev = JSON.parse(readFileSync(file, "utf8")) as Template;
+    if (prev.commandTemplate !== t.commandTemplate && prev.version === t.version) {
+      errs.push(`${t.id}: commandTemplate changed but version is still ${t.version}; bump it`);
+    }
+  }
+  if (errs.length) throw new Error(`Registry validation failed:\n  ${errs.join("\n  ")}`);
+
+  const files = new Map<string, string>();
+  const templates = [...TEMPLATES].sort((a, b) => a.id.localeCompare(b.id)).map((t) => {
+    const path = `templates/${t.id}.json`;
+    const body = dump(t);
+    files.set(path, body);
+    const { id, name, description, category, tags, runtime, os, compatibleTargets } = t;
+    return { id, name, description, category, tags, runtime, os, compatibleTargets, path, sha256: sha(body) };
+  });
+  const packs = PACKS.map(({ templateIds, ...meta }) => {
+    const path = `packs/${meta.id}.json`;
+    const body = dump({ cronsoleCatalogVersion: "1.0", pack: meta, templates: templateIds.map((id) => TEMPLATES.find((t) => t.id === id)) });
+    files.set(path, body);
+    return { ...meta, templateIds, path, sha256: sha(body) };
+  });
+  files.set("index.json", dump({ registryVersion: "1.0", templates, packs }));
+  return files;
+}
+
+/** Paths in registry/ that are missing, differ from what build() writes, or shouldn't be there. */
+export function stale(files: Map<string, string>): string[] {
+  const walk = (dir: string): string[] =>
+    !existsSync(dir) ? [] : readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+      e.isDirectory() ? walk(join(dir, e.name)) : [relative(OUT, join(dir, e.name)).split("\\").join("/")]);
+  const changed = [...files].filter(([p, b]) => !existsSync(join(OUT, p)) || readFileSync(join(OUT, p), "utf8") !== b).map(([p]) => p);
+  return [...changed, ...walk(OUT).filter((p) => !files.has(p))];
+}
+
+/** Compares the hosted catalog with registry/: CORS header, every path and sha256, and the served bytes. */
+async function published(base: string): Promise<string[]> {
+  type Index = { templates: { path: string; sha256: string }[]; packs?: { path: string; sha256: string }[] };
+  const entries = (index: Index) => new Map([...index.templates, ...(index.packs ?? [])].map((e) => [e.path, e.sha256]));
+  const local = entries(JSON.parse(readFileSync(join(OUT, "index.json"), "utf8")) as Index);
+  const problems: string[] = [];
+  const res = await fetch(`${base}index.json`);
+  if (res.headers.get("access-control-allow-origin") !== "*") problems.push("index.json is served without Access-Control-Allow-Origin: *");
+  let live = new Map<string, string>();
+  try { live = entries((await res.json()) as Index); } catch { problems.push(`index.json is not JSON (HTTP ${res.status}): not published?`); }
+  for (const p of local.keys()) if (!live.has(p)) problems.push(`missing from the host: ${p}`);
+  for (const p of live.keys()) if (!local.has(p)) problems.push(`on the host but not in registry/: ${p}`);
+  for (const [p, h] of local) if (live.has(p) && live.get(p) !== h) problems.push(`different sha256 in the hosted index: ${p}`);
+  for (const [p, h] of live) {
+    const body = Buffer.from(await (await fetch(base + p)).arrayBuffer());
+    if (sha(body) !== h) problems.push(`served bytes don't match the hosted index: ${p}`);
+  }
+  return problems;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  if (process.argv.includes("--published")) {
+    const problems = await published(HOSTED);
+    for (const p of problems) console.log(`DRIFT ${p}`);
+    console.log(`${HOSTED}: ${problems.length} problem(s)`);
+    process.exit(problems.length ? 1 : 0);
+  }
+  const files = build();
+  const old = stale(files);
+  if (process.argv.includes("--check")) {
+    for (const p of old) console.log(`stale: registry/${p}`);
+    if (old.length) {
+      console.log("Run `node scripts/build-registry.ts` and commit registry/.");
+      process.exit(1);
+    }
+    console.log(`registry OK: ${files.size} files current`);
+  } else {
+    for (const p of old) if (!files.has(p)) rmSync(join(OUT, p));
+    for (const [p, b] of files) {
+      mkdirSync(dirname(join(OUT, p)), { recursive: true });
+      writeFileSync(join(OUT, p), b);
+    }
+    console.log(`registry: ${TEMPLATES.length} template(s), ${PACKS.length} pack(s) -> registry/`);
+  }
+}
